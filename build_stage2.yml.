@@ -1,26 +1,451 @@
-name: build
-on: [push, workflow_dispatch]
-jobs:
-  jar:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Forge MDK
-        run: |
-          curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-mdk.zip
-          unzip -q mdk.zip
-          rm -rf src/main/java/com/example/examplemod
-          sed -i 's/^mod_id=.*/mod_id=winterfall/; s/^mod_name=.*/mod_name=Winterfall/; s/^mod_group_id=.*/mod_group_id=com.example.winterfall/' gradle.properties
-      - name: Mod code
-        run: echo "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" | base64 -d | tar xz
-      - name: Build
-        run: |
-          chmod +x gradlew
-          ./gradlew build --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: winterfall-jar
-          path: build/libs/*.jar
+package com.eternalwinter;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.world.BiomeModifier;
+import net.minecraftforge.common.world.ModifiableBiomeInfo;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+@Mod(EternalWinter.MOD_ID)
+public class EternalWinter {
+    public static final String MOD_ID = "eternalwinter";
+
+    public static float snowAccumulationRate = 1.0f;
+    public static float blizzardIntensity = 0.0f;
+    public static int coldDifficulty = 2;
+    public static int tickBudgetPerPlayer = 6;
+    public static boolean enableRoofCollapse = true;
+    public static boolean enableAvalanches = true;
+
+    private static final Deque<BlockPos> CHUNK_QUEUE = new ArrayDeque<>();
+
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<Codec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
+            DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, MOD_ID);
+
+    public static final RegistryObject<Block> LAKE_ICE = BLOCKS.register("lake_ice",
+            () -> new LakeIceBlock(BlockBehaviour.Properties.copy(Blocks.FROSTED_ICE).randomTicks()));
+
+    public static final RegistryObject<Item> LAKE_ICE_ITEM = ITEMS.register("lake_ice",
+            () -> new BlockItem(LAKE_ICE.get(), new Item.Properties()));
+
+    public static final RegistryObject<EntityType<AvalancheEntity>> AVALANCHE = ENTITIES.register("avalanche",
+            () -> EntityType.Builder.<AvalancheEntity>of(AvalancheEntity::new, MobCategory.MISC)
+                    .sized(2.6f, 1.5f)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build("avalanche"));
+
+    public static final RegistryObject<Codec<WinterBiomeModifier>> WINTER_BIOME_CODEC =
+            BIOME_MODIFIER_SERIALIZERS.register("winter_biome", () -> Codec.unit(WinterBiomeModifier::new));
+
+    public EternalWinter() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        ENTITIES.register(modBus);
+        BIOME_MODIFIER_SERIALIZERS.register(modBus);
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+
+        long time = level.getGameTime();
+
+        // Вечная зима без сезонов: случайные метели разной силы
+        if (time % 1200 == 0) {
+            blizzardIntensity = level.random.nextFloat();
+            boolean storm = blizzardIntensity > 0.35f;
+            boolean thunder = blizzardIntensity > 0.78f;
+            level.setWeatherParameters(0, 2400, storm, thunder);
+        }
+
+        if (time % 5 != 0 || level.players().isEmpty()) return;
+
+        // Подпитка очереди чанков (оптимизация для слабых ПК)
+        if (CHUNK_QUEUE.size() < 256) {
+            for (Player player : level.players()) {
+                int cx = player.chunkPosition().x + level.random.nextInt(9) - 4;
+                int cz = player.chunkPosition().z + level.random.nextInt(9) - 4;
+                CHUNK_QUEUE.offer(new BlockPos(cx << 4, 0, cz << 4));
+            }
+        }
+
+        for (Player player : level.players()) {
+            processPlayerColdAndIce(level, player, time);
+
+            for (int i = 0; i < tickBudgetPerPlayer && !CHUNK_QUEUE.isEmpty(); i++) {
+                BlockPos chunkOrigin = CHUNK_QUEUE.poll();
+                int x = chunkOrigin.getX() + level.random.nextInt(16);
+                int z = chunkOrigin.getZ() + level.random.nextInt(16);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                BlockPos surface = new BlockPos(x, y, z);
+
+                processSnowAndRoofs(level, surface, level.random);
+                processMeltAndRefreeze(level, surface, level.random, time);
+                processLakeFreeze(level, surface.below(), level.random);
+                trySpawnAvalanche(level, surface, level.random);
+            }
+        }
+    }
+
+    private static void processSnowAndRoofs(ServerLevel level, BlockPos pos, RandomSource random) {
+        if (isNearHeat(level, pos, 5)) return;
+
+        // Ветер переносит снег к стенам, заборам и постройкам
+        Direction windDir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        BlockPos target = hasObstacleNear(level, pos) ? pos : pos.relative(windDir);
+        BlockState state = level.getBlockState(target);
+        BlockState below = level.getBlockState(target.below());
+
+        // Соскальзывание с крутых крыш (ступенек)
+        if (below.getBlock() instanceof StairBlock && random.nextFloat() < 0.40f) {
+            BlockPos slidePos = target.below().relative(windDir);
+            if (level.getBlockState(slidePos).isAir() && level.getBlockState(slidePos.below()).isSolid()) {
+                level.setBlock(slidePos, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1), 3);
+            }
+            return;
+        }
+
+        float chance = (0.28f + blizzardIntensity * 0.55f) * snowAccumulationRate;
+        if (state.is(Blocks.SNOW)) {
+            int layers = state.getValue(SnowLayerBlock.LAYERS);
+            int maxLayers = hasObstacleNear(level, target) ? 8 : 5;
+            if (layers < maxLayers && random.nextFloat() < chance) {
+                level.setBlock(target, state.setValue(SnowLayerBlock.LAYERS, layers + 1), 3);
+            } else if (layers >= 8) {
+                // Заваливание входных дверей
+                BlockState doorCheck = level.getBlockState(target.below());
+                if (doorCheck.getBlock() instanceof DoorBlock
+                        && doorCheck.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {
+                    level.setBlock(target, Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+                }
+                // Нагрузка и разрушение плоских деревянных крыш
+                if (enableRoofCollapse && below.is(BlockTags.PLANKS) && random.nextFloat() < 0.06f) {
+                    level.destroyBlock(target.below(), true);
+                }
+            }
+        } else if (state.isAir() && below.isFaceSturdy(level, target.below(), Direction.UP) && random.nextFloat() < chance) {
+            level.setBlock(target, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1), 3);
+        }
+    }
+
+    private static void processLakeFreeze(ServerLevel level, BlockPos waterPos, RandomSource random) {
+        if (!level.getBlockState(waterPos).is(Blocks.WATER)) return;
+        if (isNearHeat(level, waterPos, 5)) return;
+
+        if (isShoreOrAdjacentIce(level, waterPos) && random.nextFloat() < 0.25f) {
+            level.setBlock(waterPos, LAKE_ICE.get().defaultBlockState().setValue(LakeIceBlock.STAGE, 0), 3);
+        }
+    }
+
+    private static void processMeltAndRefreeze(ServerLevel level, BlockPos pos, RandomSource random, long time) {
+        BlockState state = level.getBlockState(pos);
+        boolean nearHeat = isNearHeat(level, pos, 5);
+        boolean brightSun = level.isDay() && level.getMaxLocalRawBrightness(pos) >= 14 && blizzardIntensity < 0.25f;
+
+        if (state.is(Blocks.SNOW) && (nearHeat || (brightSun && random.nextFloat() < 0.08f))) {
+            int layers = state.getValue(SnowLayerBlock.LAYERS);
+            if (layers > 1) {
+                level.setBlock(pos, state.setValue(SnowLayerBlock.LAYERS, layers - 1), 3);
+            } else {
+                level.removeBlock(pos, false);
+            }
+            // Талая вода образует лужи в низинах
+            if (random.nextFloat() < 0.25f && level.getBlockState(pos.below()).canBeReplaced()) {
+                level.setBlock(pos.below(), Blocks.WATER.defaultBlockState(), 3);
+            }
+        }
+
+        // Обратное замерзание талой воды при отсутствии тепла
+        if (time % 40 == 0 && state.is(Blocks.WATER) && !nearHeat && random.nextFloat() < 0.12f) {
+            level.setBlock(pos, LAKE_ICE.get().defaultBlockState().setValue(LakeIceBlock.STAGE, 0), 3);
+        }
+    }
+
+    private static void trySpawnAvalanche(ServerLevel level, BlockPos topPos, RandomSource random) {
+        if (!enableAvalanches || blizzardIntensity < 0.2f) return;
+        if (!level.getBlockState(topPos.below()).is(Blocks.SNOW_BLOCK)) return;
+
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos side = topPos.relative(d).relative(d);
+            int sideY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, side.getX(), side.getZ());
+            if (topPos.getY() - sideY >= 4 && random.nextFloat() < 0.03f) {
+                AvalancheEntity entity = AVALANCHE.get().create(level);
+                if (entity != null) {
+                    entity.moveTo(topPos.getX() + 0.5, topPos.getY() + 0.2, topPos.getZ() + 0.5);
+                    entity.setDeltaMovement(new Vec3(d.getStepX(), -0.25, d.getStepZ()).normalize().scale(0.55));
+                    level.addFreshEntity(entity);
+                }
+                break;
+            }
+        }
+    }
+
+    private static void processPlayerColdAndIce(ServerLevel level, Player player, long time) {
+        if (coldDifficulty <= 0 || player.isCreative() || player.isSpectator()) return;
+
+        BlockPos pos = player.blockPosition();
+        BlockPos under = pos.below();
+        BlockState underState = level.getBlockState(under);
+
+        // Тонкий лёд трескается и проваливается под нагрузкой
+        if (underState.is(LAKE_ICE.get()) && underState.getValue(LakeIceBlock.STAGE) == 0 && level.random.nextFloat() < 0.08f) {
+            level.setBlock(under, Blocks.WATER.defaultBlockState(), 3);
+            level.playSound(null, under, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 0.8f);
+        }
+
+        // Факелы и тепло растапливают лёд рядом с игроком
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = under.offset(dx, 0, dz);
+                if (level.getBlockState(p).is(LAKE_ICE.get()) && isNearHeat(level, p, 4)) {
+                    level.setBlock(p, Blocks.WATER.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        if (time % 20 != 0) return;
+
+        boolean sheltered = !level.canSeeSky(pos);
+        boolean warm = isNearHeat(level, pos, 6);
+        int armorBonus = countLeatherArmor(player);
+
+        if (!warm) {
+            float exhaustion = (sheltered ? 0.12f : 0.35f) * coldDifficulty * (1.0f - armorBonus * 0.15f);
+            player.getFoodData().addExhaustion(Math.max(0.05f, exhaustion));
+
+            if (!sheltered && coldDifficulty >= 2 && level.random.nextFloat() < 0.15f) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+                if (coldDifficulty >= 3 && level.random.nextFloat() < 0.25f) {
+                    player.hurt(DamageSource.FREEZE, 1.0f);
+                }
+            }
+        }
+    }
+
+    private static int countLeatherArmor(Player player) {
+        int count = 0;
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Items.LEATHER_HELMET)) count++;
+        if (player.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE)) count++;
+        if (player.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS)) count++;
+        if (player.getItemBySlot(EquipmentSlot.FEET).is(Items.LEATHER_BOOTS)) count++;
+        return count;
+    }
+
+    private static boolean hasObstacleNear(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(pos.relative(d)).isSolid()) return true;
+        }
+        return false;
+    }
+
+    private static boolean isShoreOrAdjacentIce(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockState s = level.getBlockState(pos.relative(d));
+            if (s.is(LAKE_ICE.get()) || s.is(Blocks.ICE) || s.is(Blocks.PACKED_ICE)) return true;
+            if (!s.is(Blocks.WATER) && s.isSolid()) return true;
+        }
+        return false;
+    }
+
+    private static boolean isNearHeat(ServerLevel level, BlockPos pos, int radius) {
+        for (int dx = -radius; dx <= radius; dx += 2) {
+            for (int dy = -2; dy <= 2; dy += 2) {
+                for (int dz = -radius; dz <= radius; dz += 2) {
+                    BlockState s = level.getBlockState(pos.offset(dx, dy, dz));
+                    if (s.getLightEmission() >= 10 || s.is(Blocks.CAMPFIRE) || s.is(Blocks.FURNACE) || s.getFluidState().is(Fluids.LAVA)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public void onCropGrow(BlockEvent.CropGrowEvent.Pre event) {
+        BlockPos pos = event.getPos();
+        if (event.getLevel().getMaxLocalRawBrightness(pos) < 11) {
+            event.setResult(Event.Result.DENY);
+        }
+    }
+
+    public static class LakeIceBlock extends Block {
+        public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 2);
+
+        public LakeIceBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(STAGE);
+        }
+
+        @Override
+        public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+            super.stepOn(level, pos, state, entity);
+            if (level.isClientSide) return;
+            if (state.getValue(STAGE) == 0 && level.random.nextFloat() < 0.08f) {
+                level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+
+        @Override
+        public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (isNearHeat(level, pos, 4)) {
+                level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+                return;
+            }
+            int stage = state.getValue(STAGE);
+            if (stage < 2 && random.nextFloat() < 0.2f) {
+                level.setBlock(pos, state.setValue(STAGE, stage + 1), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    public static class AvalancheEntity extends Entity {
+        private int power = 14;
+        private int life = 0;
+
+        public AvalancheEntity(EntityType<?> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        protected void defineSynchedData() {}
+
+        @Override
+        public void tick() {
+            super.tick();
+            life++;
+            if (level().isClientSide) return;
+
+            setDeltaMovement(getDeltaMovement().add(0, -0.08, 0));
+            move(MoverType.SELF, getDeltaMovement());
+
+            BlockPos pos = blockPosition();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos target = pos.offset(dx, 0, dz);
+                    BlockState state = level().getBlockState(target);
+                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                        power -= 4; // Деревья задерживают и ослабляют лавину
+                    } else if (!state.isAir() && state.getDestroySpeed(level(), target) >= 0 && state.getDestroySpeed(level(), target) < 1.2f) {
+                        if (power > 0 && level().random.nextFloat() < 0.35f) {
+                            level().destroyBlock(target, false);
+                            power--;
+                        }
+                    }
+                }
+            }
+
+            if (level().getBlockState(pos).isAir() && level().getBlockState(pos.below()).isSolid()) {
+                level().setBlock(pos, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2), 3);
+            }
+
+            if (power <= 0 || life > 180 || (getDeltaMovement().horizontalDistanceSqr() < 0.002 && life > 30)) {
+                discard();
+            }
+        }
+
+        @Override
+        protected void readAdditionalSaveData(CompoundTag tag) {
+            power = tag.getInt("Power");
+            life = tag.getInt("Life");
+        }
+
+        @Override
+        protected void addAdditionalSaveData(CompoundTag tag) {
+            tag.putInt("Power", power);
+            tag.putInt("Life", life);
+        }
+    }
+
+    public record WinterBiomeModifier() implements BiomeModifier {
+        @Override
+        public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+            if (phase == Phase.MODIFY) {
+                builder.getClimateSettings().setHasPrecipitation(true);
+                builder.getClimateSettings().setTemperature(-0.5f);
+            }
+        }
+
+        @Override
+        public Codec<? extends BiomeModifier> codec() {
+            return WINTER_BIOME_CODEC.get();
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+    public static class ClientEvents {
+        @SubscribeEvent
+        public static void onFogDensity(ViewportEvent.RenderFog event) {
+            if (blizzardIntensity > 0.35f) {
+                event.setNearPlaneDistance(1.5f);
+                event.setFarPlaneDistance(Math.max(8.0f, 34.0f * (1.0f - blizzardIntensity * 0.7f)));
+                event.setCanceled(true);
+            }
+        }
+    }
+}
