@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Forge MDK
+        run: |
+          curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-mdk.zip
+          unzip -q mdk.zip
+          rm -rf src/main/java/com/example/examplemod
+          sed -i 's/^mod_id=.*/mod_id=winterfall/; s/^mod_name=.*/mod_name=Winterfall/; s/^mod_group_id=.*/mod_group_id=com.example.winterfall/' gradle.properties
+      - name: Mod code
+        run: echo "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" | base64 -d | tar xz
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winterfall-jar
+          path: build/libs/*.jar
